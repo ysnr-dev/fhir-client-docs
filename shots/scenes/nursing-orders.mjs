@@ -110,17 +110,27 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await page.waitForLoadState("networkidle");
 
   // 全指示で確かめる
+  // 全指示は患者ごとに畳んだ状態で開くので、撮影の患者を開いてから撮る。
   await page.getByRole("tab", { name: "全指示" }).click();
   await page.waitForLoadState("networkidle");
+  await table.getByRole("button", { name: `${NURSING_PATIENT} の指示を開く` }).click();
+  const closeToggleName = { name: `${NURSING_PATIENT} の指示を畳む` };
+  const closeToggle = table.getByRole("button", closeToggleName);
+  const summary = table
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", closeToggleName) })
+    .locator(".nursing-worklist__total");
   const actRowInTable = table.getByRole("row").filter({ hasText: "清拭 全身" });
   await actRowInTable.waitFor();
   // 指示受けのあと読み直すと行が並べ替わるので、落ち着いてから印を付ける。
   await page.waitForTimeout(1000);
   await page.waitForLoadState("networkidle");
-  await mark(actRowInTable.locator("td").nth(6), { label: 1, place: "corner" });
-  await mark(actRowInTable.locator("td").nth(7), { label: 2, place: "corner" });
-  await mark(actRowInTable.getByRole("button", { name: "表示" }), { label: 3, place: "corner" });
-  await mark(actRowInTable.getByRole("button", { name: /の操作$/ }), { label: 4, place: "corner" });
+  await mark(closeToggle, { label: 1, place: "corner" });
+  await mark(summary, { label: 2, place: "corner" });
+  await mark(actRowInTable.locator("td").nth(3), { label: 3, place: "corner" });
+  await mark(actRowInTable.locator("td").nth(4), { label: 4, place: "corner" });
+  await mark(actRowInTable.getByRole("button", { name: "表示" }), { label: 5, place: "corner" });
+  await mark(actRowInTable.getByRole("button", { name: /の操作$/ }), { label: 6, place: "corner" });
   await shot("07-all", { target: table });
   await clearMarks();
 
@@ -136,7 +146,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await actRowInTable.getByRole("button", { name: /の操作$/ }).click();
   const menu = actRowInTable.locator(".row-menu__items");
   await menu.waitFor();
-  await shot("09-menu", { target: [actRowInTable.locator("td").nth(7), menu] });
+  await shot("09-menu", { target: [actRowInTable.locator("td").nth(1), menu] });
   await page.keyboard.press("Escape");
 
   // カルテの指示簿タブ

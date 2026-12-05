@@ -45,14 +45,12 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await right.getByLabel("紹介先担当医").fill("見本 一郎");
   await right.getByLabel("紹介目的").fill("降圧薬の調整についてご高診をお願いいたします。");
   await blur(page);
-  const header = right.getByLabel("表示名");
-  await mark(header, { label: 1, place: "corner" });
-  await mark(right.getByLabel("診療日"), { label: 2, place: "corner" });
-  await mark(right.getByRole("button", { name: "最大化" }), { label: 3, place: "corner" });
-  await mark(right.getByLabel("紹介先医療機関"), { label: 4 });
-  await mark(right.getByLabel("紹介元医療機関名"), { label: 5 });
-  await mark(right.getByRole("button", { name: "作成", exact: true }), { label: 6, place: "corner" });
-  await shot("02-form", { target: [right.locator(".template-select__trigger"), right.getByLabel("患者氏名"), right.getByRole("button", { name: "作成", exact: true })], padding: 24 });
+  await mark(right.getByLabel("診療日"), { label: 1, place: "corner" });
+  await mark(right.getByRole("button", { name: "最大化" }), { label: 2, place: "corner" });
+  await mark(right.getByLabel("紹介先医療機関"), { label: 3 });
+  await mark(right.getByLabel("紹介元医療機関名"), { label: 4 });
+  await mark(right.getByRole("button", { name: "作成", exact: true }), { label: 5, place: "corner" });
+  await shot("02-form", { target: [right.locator("label").filter({ has: page.getByLabel("診療日") }), right.locator(".template-select__trigger"), right.getByLabel("患者氏名"), right.getByRole("button", { name: "作成", exact: true })], padding: 12 });
   await clearMarks();
 
   // 転記
@@ -95,7 +93,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await card.waitFor();
   await page.waitForLoadState("networkidle");
   await card.getByRole("button", { name: /の操作$/ }).click();
-  const menu = page.locator(".row-menu__popover, [role=menu]").last();
+  const menu = page.locator("[role=menu]").last();
   await menu.waitFor();
   await mark(card.getByRole("button", { name: "PDF を開く" }), { label: 1, place: "corner" });
   await mark(menuItem(page, "編集"), { label: 2 });

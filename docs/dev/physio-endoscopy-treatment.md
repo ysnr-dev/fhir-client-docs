@@ -87,7 +87,7 @@
 
 | 部品 | 生理検査 | 内視鏡 | 処置 |
 |---|---|---|---|
-| フォーム | `components/PhysioOrderForm.tsx`・`PhysioOrderPanels.tsx` | `EndoscopyOrderForm.tsx`・`EndoscopyOrderPanels.tsx` | `TreatmentOrderForm.tsx`・`TreatmentOrderPanels.tsx` |
+| フォーム | `components/PhysioOrderForm.tsx` → `ExamOrderForm.tsx`・`PhysioOrderPanels.tsx` | `EndoscopyOrderForm.tsx` → `ExamOrderForm.tsx`・`EndoscopyOrderPanels.tsx` | `TreatmentOrderForm.tsx`・`TreatmentOrderPanels.tsx` |
 | オーダーの組み立て | `fhir/physioOrderHelpers.ts` → `examOrderHelpers.ts` | `fhir/endoscopyOrderHelpers.ts` → `examOrderHelpers.ts` | `fhir/treatmentOrderHelpers.ts` |
 | 実施記録の組み立て | `fhir/physioResultHelpers.ts` → `examResultHelpers.ts` | `fhir/endoscopyResultHelpers.ts` → `examResultHelpers.ts` | `fhir/treatmentResultHelpers.ts` → `examResultHelpers.ts` |
 | 部門一覧 | `pages/PhysioWorklistPage.tsx` → `ExamWorklistPage.tsx` | `pages/EndoscopyWorklistPage.tsx` → `ExamWorklistPage.tsx` | `pages/TreatmentWorklistPage.tsx` |
