@@ -53,7 +53,7 @@
 
 転倒リスク・体内金属・造影剤注意・DNAR など、診療で気をつけることを登録します。選べる注意は施設で決めてあります。
 
-![診療上の注意](img/allergy-caution/06-caution-tab.webp){ .screen width="495" }
+![診療上の注意](img/allergy-caution/06-caution-tab.webp){ .screen width="787" }
 
 1. タブの「患者情報」の「プロファイル」を開き、「診療上の注意」を押します。
 2. 「新規登録」を押します。「注意の登録」が開きます。

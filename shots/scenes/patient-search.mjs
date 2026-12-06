@@ -1,5 +1,5 @@
 // 操作マニュアル「患者検索とカルテを開く」(docs/manual/patient-search.md)
-// 氏名「見本」で撮影用の患者(見本 花子・見本 太郎)だけに絞ってから撮る。
+// 氏名「見本」で撮影用の患者だけに絞ってから撮る。
 // 患者検索は開いた直後に全患者を並べるので、検索する前の一覧は撮らない。
 import { blur } from "../lib/karte.mjs";
 
@@ -16,7 +16,10 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const table = page.locator(".patient-table");
   const row = table.getByRole("row").filter({ hasText: PATIENT });
   await row.waitFor();
-  await page.waitForFunction(() => document.querySelectorAll(".patient-table tbody tr").length === 2);
+  await page.waitForFunction(() => {
+    const rows = [...document.querySelectorAll(".patient-table tbody tr")];
+    return rows.length > 0 && rows.every((tr) => tr.textContent.includes("見本"));
+  });
   await page.waitForLoadState("networkidle");
   await blur(page);
   await mark(form.locator("label").filter({ hasText: "氏名" }), { label: 1, place: "corner" });

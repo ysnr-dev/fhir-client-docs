@@ -22,7 +22,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await page.waitForLoadState("networkidle");
   const performButton = table.getByRole("button", { name: "実施入力" }).first();
   await mark(page.getByRole("tab", { name: /^実施予定/ }), { label: 1, place: "corner" });
-  await mark(oralCare.locator("td").nth(7), { label: 2, place: "corner" });
+  await mark(oralCare.locator("td").nth(3), { label: 2, place: "corner" });
   await mark(performButton, { label: 3, place: "corner" });
   await shot("01-due", { target: [page.getByRole("tab", { name: /^実施予定/ }), table] });
   await clearMarks();
@@ -72,12 +72,15 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await modal.waitFor({ state: "detached" });
 
   // 記録したあとの指示簿
+  // 全指示は患者ごとに畳んだ状態で開くので、撮影の患者を開いてから撮る。
   await page.getByRole("tab", { name: "全指示" }).click();
+  await page.waitForLoadState("networkidle");
+  await table.getByRole("button", { name: "見本 秋子 の指示を開く" }).click();
   const temperature = table.getByRole("row").filter({ hasText: "体温" });
   await temperature.waitFor();
   await page.waitForTimeout(1000);
   await page.waitForLoadState("networkidle");
-  await mark(temperature.locator("td").nth(7), { label: 1, place: "corner" });
+  await mark(temperature.locator("td").nth(3), { label: 1, place: "corner" });
   await shot("04-after", { target: table });
   await clearMarks();
 

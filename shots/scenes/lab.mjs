@@ -25,6 +25,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const form = pane.locator(".prescription-form");
   const common = form.locator("fieldset").first();
   await common.waitFor();
+  await form.getByRole("tab", { name: "外来伝票" }).waitFor();
   await page.waitForLoadState("networkidle");
   await labeled(common, "対象プロブレム").locator("select").selectOption({ label: "#1 高血圧症" });
   await blur(page);
@@ -83,7 +84,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
 
   // 登録した検体検査の操作
   await card.getByRole("button", { name: /の操作$/ }).click();
-  const menu = page.locator(".row-menu__popover, [role=menu]").last();
+  const menu = page.locator("[role=menu]").last();
   await menu.waitFor();
   await mark(card.getByRole("button", { name: /^DO/ }), { label: 1 });
   await mark(menuItem(page, "検査結果表示"), { label: 2 });

@@ -113,7 +113,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(field("最終摂食"), { label: 1 });
   await mark(field("最終飲水"), { label: 1 });
   await mark(field("麻酔の説明"), { label: 2 });
-  await mark(submit, { label: 3 });
+  await mark(submit, { label: 3, place: "corner" });
   await shot("05-preop-ward", { target: [field("最終摂食"), submit], padding: 40 });
   await clearMarks();
   await submit.click();

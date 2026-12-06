@@ -159,6 +159,8 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await treatRow.getByRole("button", { name: "実施" }).click();
   const treatPerform = page.locator(".modal").filter({ hasText: "実施入力" });
   await treatPerform.getByRole("button", { name: "実施登録" }).waitFor();
+  // 手技料の行はオーダーの読み込みのあとに入る。入るまで「実施登録」は押せない。
+  await treatPerform.getByRole("cell", { name: "140000610" }).waitFor();
   await page.waitForLoadState("networkidle");
   await labeled(treatPerform, "実施コメント").locator("textarea").fill(TREATMENT_COMMENT);
   await blur(page);

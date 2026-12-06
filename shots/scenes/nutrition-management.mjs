@@ -88,7 +88,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(sga.locator(".qp-field").filter({ has: page.locator(".qp-field__label", { hasText: /^判定$/ }) }), { label: 1 });
   await mark(field("特別な栄養管理の必要性"), { label: 2 });
   await mark(field("所見"), { label: 3 });
-  await mark(submit, { label: 4 });
+  await mark(submit, { label: 4, place: "corner" });
   await shot("04-decision", { target: [sga.locator(".qp-field").last(), submit], padding: 40 });
   await clearMarks();
   await submit.click();

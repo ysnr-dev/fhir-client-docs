@@ -138,7 +138,10 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await modal.waitFor({ state: "detached" });
   await page.waitForLoadState("networkidle");
 
+  // 保存のあと一覧が読み直され、鑑別した銘柄が出るまで待つ。
+  await row.filter({ hasText: "ファモチジン錠１０ｍｇ「ＴＣＫ」" }).waitFor();
   const complete = row.getByRole("button", { name: "鑑別完了" });
+  await page.waitForFunction((el) => !el.disabled, await complete.elementHandle());
   await mark(row.locator("td").nth(-2), { label: 1, place: "corner" });
   await mark(complete, { label: 2, place: "corner" });
   await shot("07-complete", { target: row });

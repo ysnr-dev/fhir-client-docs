@@ -68,7 +68,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const row = table.getByRole("row").filter({ hasText: "鶏卵" });
   await row.waitFor();
   await row.getByRole("button", { name: /の操作$/ }).click();
-  const menu = page.locator(".row-menu__popover, [role=menu]").last();
+  const menu = page.locator("[role=menu]").last();
   await menu.waitFor();
   await mark(row.getByRole("button", { name: "表示" }), { label: 1 });
   await mark(menuItem(page, "編集"), { label: 2 });
@@ -86,7 +86,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const flagCreate = left.getByRole("button", { name: "新規登録" });
   await flagCreate.waitFor();
   await mark(sub, { label: 1, place: "corner" });
-  await mark(flagCreate, { label: 2 });
+  await mark(flagCreate, { label: 2, place: "corner" });
   await shot("06-caution-tab", { target: [sub, flagCreate], padding: 24 });
   await clearMarks();
   await flagCreate.click();

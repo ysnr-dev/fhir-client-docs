@@ -115,6 +115,8 @@ nav:
           - 予約: manual/appointment.md
           - 入院予定: manual/admission-plan.md
           - アレルギー・注意: manual/allergy-caution.md
+          - 予防接種: manual/immunization.md
+          - 有害事象・安全性情報報告: manual/adverse-event.md
           - オーダーセット: manual/order-set.md
           - 代行入力とカルテ承認: manual/proxy-countersign.md
           - 処方: manual/prescription.md
