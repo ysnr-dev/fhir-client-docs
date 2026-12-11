@@ -1,7 +1,7 @@
 // 操作マニュアル「アレルギー・注意」(docs/manual/allergy-caution.md)
 // 外来の「見本 花子」(撮影用データに薬剤アレルギーのロキソプロフェンがある)に、食物アレルギー「鶏卵」と注意「転倒リスク」を登録する。
 // 撮影の前後に、撮影用データ以外のアレルギーと注意を消す(注意は画面から削除できないので、直接消す)。
-import { blur, fhirApi, labeled, menuItem, openKarte, patientIdOf, pickRow } from "../lib/karte.mjs";
+import { blur, fhirApi, labeled, menuItem, openKarte, patientIdOf } from "../lib/karte.mjs";
 
 const PATIENT = "見本 花子";
 const KEEP_ALLERGY = "ロキソプロフェン";
@@ -42,10 +42,12 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await allergenRow.waitFor();
   await blur(page);
   await mark(modal.getByPlaceholder("部分一致で検索(かな・全半角の違いは無視)"), { label: 1 });
-  await mark(allergenRow, { label: 2 });
+  await mark(modal.getByRole("navigation", { name: "分類" }), { label: 2, place: "corner" });
+  await mark(allergenRow, { label: 3 });
   await shot("03-allergen", { target: modal });
   await clearMarks();
-  await pickRow(allergenRow);
+  // アレルゲンの一覧は名称の 1 列だけなので、pickRow(2 列目を押す)は使えない。
+  await allergenRow.locator("td").first().click();
   await modal.waitFor({ state: "detached" });
 
   // 詳細を入れて登録する
@@ -59,7 +61,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(left, "タイプ"), { label: 3, place: "corner" });
   await mark(labeled(left, "重篤化リスク"), { label: 4, place: "corner" });
   await mark(labeled(left, "臨床状態"), { label: 5, place: "corner" });
-  await mark(labeled(left, "確からしさ"), { label: 6, place: "corner" });
+  await mark(labeled(left, "確定状況"), { label: 6, place: "corner" });
   await mark(labeled(left, "発症日"), { label: 7, place: "corner" });
   await mark(submit, { label: 8, place: "corner" });
   await shot("04-form", { target: [left.getByRole("button", { name: "← 一覧に戻る" }), submit], padding: 24 });

@@ -48,6 +48,7 @@ plugins:
 
 markdown_extensions:
   - tables
+  - sane_lists
   - admonition
   - attr_list
   - md_in_html
