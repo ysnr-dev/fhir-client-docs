@@ -106,6 +106,7 @@ nav:
           - 患者検索とカルテを開く: manual/patient-search.md
           - カルテ画面の見方: manual/karte.md
           - 通知: manual/notifications.md
+          - インシデント報告: manual/incident-report.md
       - 医師:
           - 病名: manual/condition.md
           - 診療記録: manual/clinical-note.md
@@ -117,6 +118,7 @@ nav:
           - アレルギー・注意: manual/allergy-caution.md
           - 予防接種: manual/immunization.md
           - 有害事象・安全性情報報告: manual/adverse-event.md
+          - 植込み機器: manual/implant.md
           - オーダーセット: manual/order-set.md
           - 代行入力とカルテ承認: manual/proxy-countersign.md
           - 処方: manual/prescription.md

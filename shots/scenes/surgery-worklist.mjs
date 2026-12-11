@@ -157,8 +157,10 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await submit.scrollIntoViewIfNeeded();
   await mark(perform.getByRole("button", { name: "+ 薬剤" }), { label: 1, place: "corner" });
   await mark(perform.getByRole("button", { name: "+ 材料" }), { label: 2, place: "corner" });
-  await mark(perform.locator("textarea").last(), { label: 3 });
-  await mark(submit, { label: 4 });
+  await mark(perform.locator(".surgery-implant__lines thead th").nth(2), { label: 3, place: "corner" });
+  await mark(perform.locator(".surgery-implant__barcode"), { label: 4, place: "corner" });
+  await mark(perform.locator("textarea").last(), { label: 5 });
+  await mark(submit, { label: 6 });
   await shot("07-perform-rest", { target: perform, padding: 24 });
   await clearMarks();
   await submit.click();

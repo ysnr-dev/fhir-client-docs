@@ -51,9 +51,19 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await prescriptionKind.click();
   await page.locator(".karte-card--vital").first().waitFor({ state: "detached" });
   await page.waitForLoadState("networkidle");
+  // 区分の見出しで畳む(下のテンプレートまで写るように、検査から下の区分を畳む)
+  const heading = (name) => side.locator(".karte-catlist__heading").filter({ hasText: name });
+  const folded = ["検査", "治療", "指導・依頼", "その他"];
+  for (const name of folded) {
+    await heading(name).click();
+    await side.locator(".karte-catlist__heading[aria-expanded=false]").filter({ hasText: name }).waitFor();
+  }
+  await page.mouse.move(1500, 700);
   await mark(prescriptionKind, { label: 1 });
+  await mark(heading("検査"), { label: 2 });
   await shot("05-side-kind", { target: [side, page.locator(".karte-left__timeline")], padding: 24 });
   await clearMarks();
+  for (const name of folded) await heading(name).click();
   await prescriptionKind.click();
   await side.getByRole("tab", { name: "診療日" }).click();
   await page.locator(".karte-card--vital").first().waitFor();
