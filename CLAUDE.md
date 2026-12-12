@@ -146,7 +146,7 @@ manual-plan.md        操作マニュアルの作成計画と進み具合(公開
 ## 確認コマンド
 
 ```bash
-docker compose up -d docs                                   # http://localhost:8000/fhir-client-docs/ でプレビュー
+docker compose up -d docs                                   # http://localhost:8100/fhir-client-docs/ でプレビュー
 npm run sync-flows                                          # 業務フローを fhir-client から写し直す
 docker compose run --rm docs build --strict                 # 公開と同じビルド(リンク切れで失敗する)
 npm run shots -- <シーン名>                                   # 画面写真を撮り直す(all で全シーン)

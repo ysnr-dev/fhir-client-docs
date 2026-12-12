@@ -10,7 +10,7 @@
 docker compose up -d docs
 ```
 
-http://localhost:8000/fhir-client-docs/ で確認できます。
+http://localhost:8100/fhir-client-docs/ で確認できます。
 
 ## 業務フローの取り込み
 
