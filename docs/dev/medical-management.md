@@ -210,7 +210,7 @@ sequenceDiagram
   FHIR-->>BE: ヘッダ・ハブと子の Procedure
   BE->>BE: 剤を組む
   BE-->>UI: 送る剤と送れない項目
-  Clerk->>UI: 「送信」/「送り直す」
+  Clerk->>UI: 「送信」/「再送信」
   UI->>BE: POST 送信
   BE->>ORCA: 中途終了データを登録
   ORCA-->>BE: 結果・警告

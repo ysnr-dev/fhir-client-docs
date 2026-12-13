@@ -98,6 +98,7 @@ nav:
       - クリニカルパス: flows/clinical-pathway.md
       - 入院から退院まで: flows/admission-discharge.md
       - 外来の受付から会計まで: flows/outpatient.md
+      - 医事会計システム連携: flows/receipt-computer.md
       # sync-flows:end
   - 操作マニュアル:
       - manual/index.md
@@ -229,4 +230,5 @@ nav:
       - クリニカルパス: dev/clinical-pathway.md
       - 入院から退院まで: dev/admission-discharge.md
       - 外来の受付から会計まで: dev/outpatient.md
+      - 医事会計システム連携: dev/receipt-computer.md
       # sync-dev:end

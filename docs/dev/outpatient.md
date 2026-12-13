@@ -409,11 +409,11 @@ sequenceDiagram
 | `GET /integrations/receipt/billings/preview` | `patient_id`・`date`・`practitioner_id` を渡す |
 | backend が上流から読むもの | その日の実施記録・オーダー・処方・有効な保険病名(`BillingClaimBuilder` / `DiagnosisCollector`) |
 | preview の応答 | 送る剤(区分つき)・送れない項目・病名・状態・会計の結果 |
-| `POST /integrations/receipt/billings` | 「送信」と「送り直す」。送り直しは、前の送信を消してから登録する |
+| `POST /integrations/receipt/billings` | 「送信」と「再送信」。送り直しは、前の送信を消してから登録する |
 | `DELETE /integrations/receipt/billings` | 送信取消。レセコンの送信を削除する |
-| `GET /integrations/receipt/billings/settled?date=…` | その日の会計済の患者番号・診療科。行に「会計済」を出す |
+| `GET /integrations/receipt/billings/states?date=…` | その日の受診ごとの状態(送信済・展開済・会計済)と患者番号・診療科。行に「未送信」「送信済」「会計済」を出す |
 
-- 会計済の問い合わせは、外来患者一覧で、レセコン連携が有効なときだけ行います。「自動更新」がオンなら 1 分ごとに読み直します。
+- 状態の問い合わせは、外来患者一覧で、レセコン連携が有効なときだけ行います。「自動更新」がオンなら 1 分ごとに読み直します。
 
 ## 医事会計と SS-MIX2
 
