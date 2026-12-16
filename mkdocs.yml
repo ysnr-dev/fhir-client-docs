@@ -73,7 +73,9 @@ extra_javascript:
   - javascripts/mermaid-config.js
 
 nav:
-  - はじめに: index.md
+  - はじめに:
+      - index.md
+      - アーキテクチャ: architecture.md
   - 業務フロー:
       - flows/index.md
       # sync-flows:begin
