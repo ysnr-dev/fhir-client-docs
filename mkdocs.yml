@@ -209,6 +209,7 @@ nav:
   - リファレンス:
       - reference/index.md
       - 同一成分の判定: reference/same-ingredient.md
+      - 病名禁忌の判定: reference/disease-contraindication.md
   - シーケンス図:
       - dev/index.md
       # sync-dev:begin
