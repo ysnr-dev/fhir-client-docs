@@ -77,8 +77,8 @@ export function patientIdOf(page) {
 }
 
 /**
- * ログイン中のセッションで FHIR を直接読み書きする。画面に削除の操作が無い記録(取り消した予約など)を、
- * 撮影の前後に片付けるときだけ使う。写真に写す操作は画面で行う。
+ * ログイン中のセッションで FHIR を直接読み書きする。画面に削除の操作が無い記録(取り消した予約など)を
+ * 撮影の前後に片付けるときと、写真に写さない前提の記録をシーンの中で作るときだけ使う。写真に写す操作は画面で行う。
  */
 export async function fhirApi(page) {
   const { csrf_token: csrf } = await (await page.request.get("/auth/session")).json();
@@ -92,6 +92,13 @@ export async function fhirApi(page) {
       return (bundle.entry ?? []).map((entry) => entry.resource).filter((r) => r?.resourceType === type);
     },
     read: async (reference) => ok(await page.request.get(`/fhir/${reference}`)),
+    create: async (resource) =>
+      ok(
+        await page.request.post(`/fhir/${resource.resourceType}`, {
+          headers: { "Content-Type": "application/fhir+json", "X-CSRF-Token": csrf },
+          data: JSON.stringify(resource),
+        }),
+      ),
     update: async (resource) =>
       ok(
         await page.request.put(`/fhir/${resource.resourceType}/${resource.id}`, {

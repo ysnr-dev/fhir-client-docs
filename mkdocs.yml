@@ -110,6 +110,7 @@ nav:
           - ホーム・掲示板: manual/home.md
           - 患者検索とカルテを開く: manual/patient-search.md
           - カルテ画面の見方: manual/karte.md
+          - ピクトグラム: manual/pictogram.md
           - 通知: manual/notifications.md
           - インシデント報告: manual/incident-report.md
       - 医師:
