@@ -206,6 +206,9 @@ nav:
           - 院内がん登録: manual/cancer-registry.md
           - NCD 症例登録: manual/ncd.md
           - 感染症発生届・感染サーベイランス: manual/infection-report.md
+  - リファレンス:
+      - reference/index.md
+      - 同一成分の判定: reference/same-ingredient.md
   - シーケンス図:
       - dev/index.md
       # sync-dev:begin
