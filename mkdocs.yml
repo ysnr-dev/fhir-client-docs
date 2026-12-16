@@ -75,7 +75,8 @@ extra_javascript:
 nav:
   - はじめに:
       - index.md
-      - アーキテクチャ: architecture.md
+      - システム構成: ehr-architecture.md
+      - このサイトについて: site-architecture.md
   - 業務フロー:
       - flows/index.md
       # sync-flows:begin

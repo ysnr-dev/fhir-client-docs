@@ -1,6 +1,6 @@
-# アーキテクチャ
+# このサイトについて
 
-このサイト(FHIR Client Docs)の作り方を説明します。資料の出どころ、画面写真の撮り方、サイトの生成と公開の流れをまとめています。
+このサイト(FHIR Client Docs)の作り方を説明します。資料の出どころ、画面写真の撮り方、サイトの生成と公開の流れをまとめています。電子カルテそのものの構成は[システム構成](ehr-architecture.md)で説明します。
 
 ## 全体の流れ
 
@@ -95,22 +95,23 @@ MkDocs と Material for MkDocs で、Markdown の文書から静的なサイト�
 ## リポジトリの構成
 
 ```
-docs/                 公開する文書
-  index.md            はじめに
-  architecture.md     アーキテクチャ(このページ)
-  flows/              業務フロー(取り込みで作る)
-  dev/                シーケンス図(取り込みで作る)
-  manual/             操作マニュアル
-    img/<シーン名>/   画面写真(撮影で作る)
-  reference/          リファレンス
-  javascripts/        図の拡大
-  stylesheets/        独自のスタイル
-overrides/            テーマのテンプレートの拡張
-scripts/              業務フローの取り込み
-shots/                画面写真の撮影
-  run.mjs             撮影の入口(シーン名か all を指定)
-  lib/                シーンに共通の操作(ログイン・撮影・注釈・片付け)
-  scenes/             1 ページぶんの撮影手順
-mkdocs.yml            サイトの設定と目次
-.github/workflows/    公開
+docs/                   公開する文書
+  index.md              はじめに
+  ehr-architecture.md   システム構成
+  site-architecture.md  このサイトについて(このページ)
+  flows/                業務フロー(取り込みで作る)
+  dev/                  シーケンス図(取り込みで作る)
+  manual/               操作マニュアル
+    img/<シーン名>/     画面写真(撮影で作る)
+  reference/            リファレンス
+  javascripts/          図の拡大
+  stylesheets/          独自のスタイル
+overrides/              テーマのテンプレートの拡張
+scripts/                業務フローの取り込み
+shots/                  画面写真の撮影
+  run.mjs               撮影の入口(シーン名か all を指定)
+  lib/                  シーンに共通の操作(ログイン・撮影・注釈・片付け)
+  scenes/               1 ページぶんの撮影手順
+mkdocs.yml              サイトの設定と目次
+.github/workflows/      公開
 ```
