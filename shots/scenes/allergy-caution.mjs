@@ -79,6 +79,32 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
   await page.keyboard.press("Escape");
 
+  // 医薬品のアレルギーを選ぶ(系統を選ぶところまで。登録はしない)
+  await create.click();
+  const modes = left.locator(".clinical-note-form__mode");
+  await modes.first().getByText("医薬品", { exact: true }).click();
+  await modes.nth(1).getByText("系統", { exact: true }).click();
+  const classButton = left.getByRole("button", { name: "系統選択" });
+  await classButton.waitFor();
+  await blur(page);
+  await mark(modes.nth(1), { label: 1, place: "corner" });
+  await mark(classButton, { label: 2, place: "corner" });
+  await shot("09-medicine", { target: [modes.first(), modes.nth(1), classButton], padding: 32 });
+  await clearMarks();
+  await classButton.click();
+  modal = page.locator(".modal").filter({ hasText: "系統を選択" });
+  const classRow = modal.locator("tbody tr").filter({ hasText: "セフェム系" }).first();
+  await classRow.waitFor();
+  await blur(page);
+  await mark(modal.getByRole("textbox"), { label: 1 });
+  await mark(classRow, { label: 2 });
+  await shot("10-class", { target: modal });
+  await clearMarks();
+  await modal.getByRole("button", { name: "閉じる" }).click();
+  await modal.waitFor({ state: "detached" });
+  await left.getByRole("button", { name: "← 一覧に戻る" }).click();
+  await table.waitFor();
+
   // 診療上の注意
   await tabs.getByRole("tab", { name: /患者情報/ }).hover();
   await tabMenu.getByText("プロファイル", { exact: true }).click();

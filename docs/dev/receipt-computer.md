@@ -390,10 +390,15 @@ sequenceDiagram
 | 会計の結果 | `incomeinfv2` | `IncomeApi` |
 | 病名の登録・更新・削除 | `diseasev2` | `DiseaseApi`、`DiseaseMessage` |
 | 登録済みの病名 | `diseasegetv2` | `DiseaseApi` |
+| 入院・訂正・担当医・転科転棟転室・異動取消・退院・退院取消・入院取消 | `hsptinfmodv2`(01 / 12 / 03 / 08 / 09 / 02 / 07 / 05) | `AdmissionApi`、`AdmissionMessage` |
+| 入院 1 件の今の姿 | `hsptinfv2` | `AdmissionApi` |
+| その日に在院していた入院(一覧の印) | `hsfindv3` | `AdmissionApi` |
+| 病棟・病室の候補 | `hsconfwardv2` | `AdmissionApi` |
 
 - **診療行為は中途終了データ**: カルテが送るのは会計の前のデータで、医事課が日レセの画面で開いて会計します。
-- **外来の送り直し**: 置換(class 03)は入院だけなので、削除(02)してから登録(01)します。
+- **送り直し**: 外来は置換(class 03)が使えないので、削除(02)してから登録(01)します。入院(`InOut=I`)は同じ日の登録が弾かれずに重なるので、同じく消し切ってから登録します。入院の中途終了データは `tmedicalgetv2` に `InOut=1` を付けたときだけ返ります。
 - **送信済みの見分け**: `tmedicalgetv2` に `Medical_Uid` つきで並べば送信済み、`Medical_Uid` が消えているか展開の印があれば、日レセの画面で開かれています。
+- **入院は 1 件を揃える**: 操作 1 つを電文 1 つにせず、`Encounter` から入院の経過を組み、日レセの今の姿と比べて足りない処理を古い順に送ります(`AdmissionSync`)。
 - **ほかの製品を足すとき**: アダプタを 1 つ書き、外部システムの定義(`external_systems.rb`)に登録します。画面と `ReceiptComputer` の部品は変わりません。
 - **検証環境**: 別リポジトリ(`weborca-dev`)の WebORCA です。点数計算の正しさは検証の対象外で、電文の形と往復の確認に使います。
 

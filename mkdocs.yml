@@ -213,6 +213,7 @@ nav:
   - リファレンス:
       - reference/index.md
       - 同一成分の判定: reference/same-ingredient.md
+      - 薬剤アレルギーの判定: reference/drug-allergy.md
       - 病名禁忌の判定: reference/disease-contraindication.md
       - 相互作用・用量上限の判定: reference/drug-interaction-dose.md
   - シーケンス図:
