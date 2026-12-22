@@ -144,6 +144,8 @@ manual-plan.md        操作マニュアルの作成計画と進み具合(公開
 - **シーン**: 撮影の前後に自分の作ったデータを消し、何度流しても同じ写真になるようにする。共通の操作は `lib/karte.mjs` を使う。
   カルテのカードを消すときは、撮影用データの受診歴を消さないよう `dayGroup(page, SHOOTING_DATE)` で撮影日のカードに絞る。
   患者検索は開いた直後に全患者を並べるので、検索する前の一覧は撮らない。
+  右側の登録のボタンの列は、下のほうのボタン(「食事」など)を押すと送られたままになり、「共通」「頻用」の切り替えが欠けて写る。
+  登録のあとに画面全体を撮るときは、カルテを開き直してから撮る。登録の画面の中身(検査伝票など)は後から読み込まれるので、中の部品を待ってから撮る。
   部門の画面は、医師のアカウントでオーダーを出してから部門のアカウントで撮る。
 - 撮影のアカウントは役割ごと(doctor / resident / clerk / nurse / headNurse / pharmacist / labTech / pathologist / radTech / radiologist / anesthesiologist / therapist / clinicalEngineer / dietitian / liaison)に `.env` に書く(`.env.example` 参照、`.env` は git 管理外)。
   1 つのシーンで役割を替えるときは、`lib/karte.mjs` の `logout` でログアウトしてからログインする(Cookie を消して開き直し、ログイン画面になるまで確かめる)。
