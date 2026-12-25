@@ -131,6 +131,7 @@ nav:
           - 処方: manual/prescription.md
           - 注射: manual/injection.md
           - 化学療法: manual/chemotherapy.md
+          - 治療効果: manual/tumor-response.md
           - 検体検査: manual/lab.md
           - 細菌検査: manual/micro.md
           - 病理検査: manual/patho.md

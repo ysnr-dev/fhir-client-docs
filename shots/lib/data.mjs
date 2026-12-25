@@ -7,7 +7,7 @@ import { labeled, pickRow } from "./karte.mjs";
 export const HYPERTENSION_QUERY = "高血圧症でアムロジピン処方中";
 /** 入院・外来タブの見本の条件。直近 30 日に見本病棟に入院していた入院(見本 太郎・見本 秋子)。 */
 export const WARD_QUERY = "見本病棟の入院(30日)";
-const AMLODIPINE_5MG = "620007818";
+const AMLODIPINE_5MG = "アムロジピンＯＤ錠５ｍｇ「トーワ」";
 const SHOOTING_WARD = "見本病棟";
 
 /** backend の /master/* を読み書きする(撮影の前後の片付けだけに使う)。 */
@@ -99,7 +99,7 @@ export async function buildHypertensionQuery(page) {
   await labeled(medication, "表示名").locator("input").fill("アムロジピン");
   await medication.getByRole("button", { name: "薬剤", exact: true }).click();
   const drugModal = page.locator(".modal").filter({ hasText: "医薬品を選択" });
-  await labeled(drugModal, "医薬品名").locator("input").fill("アムロジピン");
+  await labeled(drugModal, "医薬品名").locator("input").fill(AMLODIPINE_5MG);
   const drugRow = drugModal.getByRole("row").filter({ hasText: AMLODIPINE_5MG });
   await drugRow.waitFor();
   await pickRow(drugRow);

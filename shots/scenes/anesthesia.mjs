@@ -174,7 +174,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
     await events.locator("td, li").filter({ hasText: kind }).first().waitFor();
   }
   const drugs = page.locator("fieldset").filter({ has: page.locator("legend", { hasText: /^薬剤$/ }) });
-  await addDrug(page, drugs, { query: "プロポフォール", code: "620008541", dose: "0.6", route: "静脈内", time: "09:16" });
+  await addDrug(page, drugs, { query: "プロポフォール1%静注20mL「日医工」", row: "日医工", dose: "0.6", route: "静脈内", time: "09:16" });
   await page.clock.setSystemTime(new Date(`${SHOOTING_DATE}T10:25:00+09:00`));
   await page.waitForLoadState("networkidle");
 
@@ -214,11 +214,11 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
 }
 
 /** 麻酔チャートの「薬剤追加」で薬を選び、単回の投与を記録する。 */
-async function addDrug(page, drugs, { query, code, dose, route, time }) {
+async function addDrug(page, drugs, { query, row: rowText, dose, route, time }) {
   await drugs.getByRole("button", { name: "薬剤追加" }).click();
   const modal = page.locator(".modal").filter({ hasText: "薬剤を選択" }).last();
   await labeled(modal, "医薬品名").locator("input").fill(query);
-  const row = modal.getByRole("row").filter({ hasText: code });
+  const row = modal.getByRole("row").filter({ hasText: rowText }).first();
   await row.waitFor();
   await row.locator("td").nth(1).click();
   await modal.waitFor({ state: "detached" });

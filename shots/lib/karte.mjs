@@ -17,6 +17,22 @@ export async function pickRow(row) {
   await row.locator("td").nth(1).click();
 }
 
+/** 開いている「用法を選択」で用法名(query)を入れ、行(rowText。文字列か正規表現)が出るまで待って返す。 */
+export async function findUsageRow(page, query, rowText) {
+  const modal = page.locator(".modal--usage-search");
+  await labeled(modal, "用法名").locator("input").fill(query);
+  const row = modal.getByRole("row").filter({ hasText: rowText }).first();
+  await row.waitFor();
+  return row;
+}
+
+/** 開いている「用法を選択」で用法を選ぶ。外用などの一覧は用法名の 1 列だけなので、1 列目を押す。 */
+export async function pickUsage(page, query, rowText) {
+  const row = await findUsageRow(page, query, rowText);
+  await row.locator("td").first().click();
+  await page.locator(".modal--usage-search").waitFor({ state: "detached" });
+}
+
 /** 項目ラベルに包まれた入力部品。ラベルの文字ごと枠で囲むと、どの項目かが写真で分かる。 */
 export function labeled(scope, text) {
   return scope.locator("label").filter({ hasText: text }).first();

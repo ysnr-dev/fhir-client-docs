@@ -49,6 +49,17 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await shot("01-list", { target: [page.locator(".page__header"), table], padding: 24 });
   await clearMarks();
 
+  // 列見出しの「?」で開く、当日オーダーの印の見方
+  await page.getByRole("button", { name: "当日オーダーの見方" }).click();
+  const guide = page.locator(".modal").filter({ hasText: "当日オーダーの見方" });
+  await guide.waitFor();
+  await page.mouse.move(0, 0);
+  await blur(page);
+  await settle(guide);
+  await shot("07-order-guide", { target: guide });
+  await page.keyboard.press("Escape");
+  await guide.waitFor({ state: "detached" });
+
   // 受付
   await page.clock.setSystemTime(at(SHOOTING_DATE, "08:52"));
   await checkIn(page, row("見本 花子"));

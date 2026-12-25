@@ -78,13 +78,15 @@ async function paddedBox(page, target, padding) {
   const top = Math.min(...boxes.map((b) => b.y));
   const right = Math.max(...boxes.map((b) => b.x + b.width));
   const bottom = Math.max(...boxes.map((b) => b.y + b.height));
+  // 縦に長いモーダルを撮るシーンは、画面の高さを広げて撮る。
+  const height = Math.max(VIEWPORT.height, page.viewportSize().height);
   const x = Math.max(0, left - padding);
   const y = Math.max(0, top - padding);
   return {
     x,
     y,
     width: Math.min(VIEWPORT.width - x, right - left + padding * 2),
-    height: Math.min(VIEWPORT.height - y, bottom - top + padding * 2),
+    height: Math.min(height - y, bottom - top + padding * 2),
   };
 }
 

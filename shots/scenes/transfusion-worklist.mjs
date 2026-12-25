@@ -94,7 +94,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const collation = page.locator(".modal").filter({ hasText: "照合" }).last();
   await collation.getByRole("button", { name: "照合完了" }).waitFor();
   await labeled(collation, "確認者").locator("select").selectOption({ label: "看護 夏子" });
-  const reader = labeled(collation, "読み取り").locator("input");
+  const reader = labeled(collation, "バーコード").locator("input");
   for (const code of ["80", BAG_NUMBER]) {
     await reader.fill(code);
     await reader.press("Enter");
@@ -103,7 +103,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await blur(page);
   await settle(collation);
   await mark(labeled(collation, "確認者"), { label: 1, place: "corner" });
-  await mark(labeled(collation, "読み取り"), { label: 2, place: "corner" });
+  await mark(labeled(collation, "バーコード"), { label: 2, place: "corner" });
   await mark(collation.locator("table, tbody").first(), { label: 3 });
   await mark(collation.getByRole("button", { name: "照合完了" }), { label: 4, place: "corner" });
   await shot("05-collation", { target: collation, padding: 24 });

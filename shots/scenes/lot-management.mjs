@@ -45,7 +45,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
     route: "皮下",
   });
   await registerInjection(page, {
-    medicines: [{ query: "トラマール注100", row: "トラマール", dose: 1 }],
+    medicines: [{ query: "トラマール", row: "トラマール", dose: 1 }],
     time: "10:00",
     category: "臨時",
     method: "ワンショット",

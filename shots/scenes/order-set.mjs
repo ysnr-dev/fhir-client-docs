@@ -1,7 +1,7 @@
 // 操作マニュアル「オーダーセット」(docs/manual/order-set.md)
 // 撮影の医師の「自分のセット」に、アムロジピンの処方 1 件のセット「高血圧 再診」を作り、外来の「見本 花子」に適用する。
 // 撮影の前後に、このセットと、撮影日の処方をカルテから削除して、毎回同じ画面から始める。
-import { blur, dayGroup, deleteAllCards, labeled, openKarte, pickRow } from "../lib/karte.mjs";
+import { blur, dayGroup, deleteAllCards, labeled, openKarte, pickRow, pickUsage } from "../lib/karte.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const PATIENT = "見本 花子";
@@ -39,12 +39,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await modal.waitFor({ state: "detached" });
   await rp.locator(".rp-card__dose-input").first().fill("1");
   await rp.getByRole("button", { name: "用法を選択" }).click();
-  modal = page.locator(".modal");
-  await modal.getByPlaceholder(SEARCH_PLACEHOLDER).fill("1日1回朝食後");
-  const usageRow = modal.getByRole("row").filter({ hasText: /朝食後\s+服用/ }).first();
-  await usageRow.waitFor();
-  await pickRow(usageRow);
-  await modal.waitFor({ state: "detached" });
+  await pickUsage(page, "1日1回朝食後", /朝食後\s+服用/);
   await rp.locator(".rp-card__dose-count-input").fill("28");
   await blur(page);
   const save = editor.getByRole("button", { name: "保存", exact: true });

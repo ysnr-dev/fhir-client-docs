@@ -53,7 +53,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await fluidRow.waitFor();
   await blur(page);
   await mark(modal.locator(".master-search__mode"), { label: 1 });
-  await mark(modal.getByRole("textbox").first(), { label: 2 });
+  await mark(labeled(modal, "医薬品名").locator("input"), { label: 2 });
   await mark(fluidRow, { label: 3 });
   await shot("04-medicine", { target: modal });
   await clearMarks();

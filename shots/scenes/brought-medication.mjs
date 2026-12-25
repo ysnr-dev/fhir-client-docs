@@ -1,7 +1,7 @@
 // 操作マニュアル「持参薬鑑別」(docs/manual/brought-medication.md)
 // 入院中の「見本 太郎」(撮影用の架空の患者)の持参薬を看護 次郎がカルテに登録し、薬剤 三郎が持参薬鑑別一覧で鑑別し、
 // 医師 四郎が続けるかどうかを決める。撮影の前後に、見本 太郎の持参薬・オーダーと鑑別依頼を消す。
-import { blur, labeled, logout, openKarte, patientIdOf, pickRow } from "../lib/karte.mjs";
+import { blur, labeled, logout, openKarte, patientIdOf, pickRow, pickUsage } from "../lib/karte.mjs";
 import { openPharmacyMenu, PHARMACY_PATIENT, pharmacyPatientId, removePharmacyRecords } from "../lib/pharmacy.mjs";
 
 const SEARCH_PLACEHOLDER = "部分一致で検索(かな・全半角の違いは無視)";
@@ -14,7 +14,7 @@ async function openTab(page) {
   await page.waitForLoadState("networkidle");
 }
 
-/** 医薬品・用法の検索モーダルで 1 行選ぶ。鑑別の画面の中では入れ子で開くので、モーダルの数が減るまで待つ。 */
+/** 医薬品の検索モーダルで 1 行選ぶ。鑑別の画面の中では入れ子で開くので、モーダルの数が減るまで待つ。 */
 async function pick(page, query, rowText) {
   const modal = page.locator(".modal").last();
   await modal.getByPlaceholder(SEARCH_PLACEHOLDER).first().fill(query);
@@ -57,7 +57,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await first.getByRole("button", { name: "マスタから選択" }).first().click();
   await pick(page, "アムロジピン錠5mg「あすか」", "あすか");
   await first.getByRole("button", { name: "マスタから選択" }).last().click();
-  await pick(page, "1日1回朝食後", /朝食後\s+服用/);
+  await pickUsage(page, "1日1回朝食後", /朝食後\s+服用/);
   await labeled(first, "1 回量").locator("input").fill("1");
   await labeled(first, "持参数").locator("input").fill("10");
 

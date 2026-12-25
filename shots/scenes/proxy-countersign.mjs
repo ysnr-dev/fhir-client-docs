@@ -3,7 +3,7 @@
 // 医師事務作業補助者(事務 梅子)が医師 四郎の診療記録を代行入力し、医師 四郎が承認する。
 // 続いて研修医(研修 五郎)が診療記録を確定し、指導医の医師 四郎がカルテ承認で承認する。
 // 撮影の前後に、撮影日の処方と診療記録を医師 四郎で削除して、毎回同じ画面から始める。
-import { dayGroup, deleteAllCards, fhirApi, logout, menuItem, openKarte, patientIdOf, pickRow } from "../lib/karte.mjs";
+import { dayGroup, deleteAllCards, fhirApi, logout, menuItem, openKarte, patientIdOf, pickRow, pickUsage } from "../lib/karte.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const PATIENT = "見本 花子";
@@ -53,12 +53,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await modal.waitFor({ state: "detached" });
   await rp.locator(".rp-card__dose-input").first().fill("1");
   await rp.getByRole("button", { name: "用法を選択" }).click();
-  modal = page.locator(".modal");
-  await modal.getByPlaceholder(SEARCH_PLACEHOLDER).fill("1日1回朝食後");
-  const usageRow = modal.getByRole("row").filter({ hasText: /朝食後\s+服用/ }).first();
-  await usageRow.waitFor();
-  await pickRow(usageRow);
-  await modal.waitFor({ state: "detached" });
+  await pickUsage(page, "1日1回朝食後", /朝食後\s+服用/);
   await rp.locator(".rp-card__dose-count-input").fill("28");
   await form.getByRole("button", { name: "登録", exact: true }).click();
   const proxyRxCard = cards(".karte-card--prescription").first();

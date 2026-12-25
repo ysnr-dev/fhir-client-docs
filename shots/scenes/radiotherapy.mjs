@@ -98,8 +98,9 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(card.getByRole("button", { name: /^DO/ }), { label: 1 });
   await mark(menuItem(page, "週次レビュー"), { label: 2 });
   await mark(menuItem(page, "有害事象"), { label: 3 });
-  await mark(menuItem(page, "編集"), { label: 4 });
-  await mark(menuItem(page, "削除"), { label: 5 });
+  await mark(menuItem(page, "治療効果"), { label: 4 });
+  await mark(menuItem(page, "編集"), { label: 5 });
+  await mark(menuItem(page, "削除"), { label: 6 });
   await shot("06-card-menu", { target: [card, menu] });
   await clearMarks();
   await page.keyboard.press("Escape");

@@ -1,7 +1,7 @@
 // 操作マニュアル「処方」(docs/manual/prescription.md)
 // 患者「見本 花子」(撮影用の架空の患者。薬剤アレルギーにロキソプロフェンを登録してある)で撮る。
 // 撮影の前後に、この患者の撮影日の処方をカルテから削除して、毎回同じ画面から始める。
-import { blur, dayGroup, deleteAllCards, labeled, menuItem, openKarte, pickRow } from "../lib/karte.mjs";
+import { blur, dayGroup, deleteAllCards, findUsageRow, labeled, menuItem, openKarte, pickRow, pickUsage } from "../lib/karte.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const PATIENT = "見本 花子";
@@ -38,13 +38,24 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const rp = form.locator("fieldset.rp-card").first();
   await rp.getByRole("button", { name: "医薬品を選択" }).click();
   let modal = page.locator(".modal");
-  await modal.getByPlaceholder("部分一致で検索(かな・全半角の違いは無視)").first().fill("アムロジピン錠5mg「あすか」");
+  // 検索の前は、受診歴の処方が患者の薬として並ぶ
+  const patientDrug = modal.locator("tr.master-search__row").filter({ hasText: "アムロジピン" }).first();
+  await patientDrug.waitFor();
+  await page.waitForLoadState("networkidle");
+  await blur(page);
+  await mark(patientDrug, { label: 1 });
+  await shot("14-patient-drugs", { target: modal });
+  await clearMarks();
+  await labeled(modal, "医薬品名").locator("input").fill("アムロジピン錠5mg");
   const medicineRow = modal.getByRole("row").filter({ hasText: "あすか" }).first();
   await medicineRow.waitFor();
+  await page.waitForLoadState("networkidle");
   await blur(page);
-  await mark(modal.locator(".master-search__mode"), { label: 1 });
-  await mark(modal.getByRole("textbox").first(), { label: 2 });
-  await mark(medicineRow, { label: 3 });
+  await mark(modeGroup(modal, "候補"), { label: 1 });
+  await mark(modeGroup(modal, "剤形"), { label: 2 });
+  await mark(labeled(modal, "医薬品名").locator("input"), { label: 3 });
+  await mark(labeled(modal, "薬効分類").locator("input"), { label: 4 });
+  await mark(medicineRow, { label: 5 });
   await shot("03-medicine", { target: modal });
   await clearMarks();
   await pickRow(medicineRow);
@@ -63,23 +74,25 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
 
   // 用法を選ぶ
   await rp.getByRole("button", { name: "用法を選択" }).click();
-  modal = page.locator(".modal");
-  await modal.getByPlaceholder("部分一致で検索(かな・全半角の違いは無視)").fill("1日1回朝食後");
-  const usageRow = modal.getByRole("row").filter({ hasText: /朝食後\s+服用/ }).first();
-  await usageRow.waitFor();
+  modal = page.locator(".modal--usage-search");
+  const usageRow = await findUsageRow(page, "朝食後", /１日１回朝食後\s+服用/);
+  // マウスが行に乗っていると色が付くので、外に出す。
+  await page.mouse.move(0, 0);
   await blur(page);
-  await mark(modal.getByRole("textbox").first(), { label: 1 });
-  await mark(usageRow, { label: 2 });
+  await mark(modeGroup(modal, "回数"), { label: 1 });
+  await mark(labeled(modal, "用法名"), { label: 2 });
+  await mark(labeled(modal, "投与方法"), { label: 3, place: "corner" });
+  await mark(usageRow, { label: 4 });
   await shot("05-usage", { target: modal });
   await clearMarks();
-  await pickRow(usageRow);
+  await usageRow.locator("td").first().click();
   await modal.waitFor({ state: "detached" });
 
   // 投与日数
   const days = rp.locator(".rp-card__dose-count-input");
   await days.fill("14");
   await blur(page);
-  await mark(days, { label: 1 });
+  await mark(days, { label: 1, place: "corner" });
   await shot("06-days", { target: rp });
   await clearMarks();
 
@@ -120,19 +133,19 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const warnRp = form.locator("fieldset.rp-card").first();
   await warnRp.getByRole("button", { name: "医薬品を選択" }).click();
   modal = page.locator(".modal");
-  await modal.getByPlaceholder("部分一致で検索(かな・全半角の違いは無視)").first().fill("ロキソニン錠60mg");
-  const loxoninRow = modal.getByRole("row").filter({ hasText: "ロキソニン" }).first();
-  await loxoninRow.waitFor();
+  await labeled(modal, "医薬品名").locator("input").fill("ロキソニン");
+  const loxoninRow = modal.getByRole("row").filter({ hasText: "ロキソニン錠６０ｍｇ" }).first();
+  await loxoninRow.locator(".medicine-caution", { hasText: "アレルギー" }).first().waitFor();
+  await page.waitForLoadState("networkidle");
+  await blur(page);
+  await mark(loxoninRow.locator(".medicine-caution", { hasText: "アレルギー" }).first(), { label: 1, place: "corner" });
+  await shot("15-marks", { target: modal });
+  await clearMarks();
   await pickRow(loxoninRow);
   await modal.waitFor({ state: "detached" });
   await warnRp.locator(".rp-card__dose-input").first().fill("3");
   await warnRp.getByRole("button", { name: "用法を選択" }).click();
-  modal = page.locator(".modal");
-  await modal.getByPlaceholder("部分一致で検索(かな・全半角の違いは無視)").fill("1日3回朝昼夕食後");
-  const tidRow = modal.getByRole("row").filter({ hasText: /朝昼夕食後\s+服用/ }).first();
-  await tidRow.waitFor();
-  await pickRow(tidRow);
-  await modal.waitFor({ state: "detached" });
+  await pickUsage(page, "1日3回朝昼夕食後", /朝昼夕食後\s+服用/);
   await warnRp.locator(".rp-card__dose-count-input").fill("5");
   await blur(page);
   const warning = warnRp.locator(".medicine-warning").filter({ hasText: "アレルギー" }).first();
@@ -169,4 +182,9 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
   await modal.getByRole("button", { name: "削除", exact: true }).click();
   await card.waitFor({ state: "detached" });
+}
+
+/** 検索モーダルの上の切り替え(「候補」「剤形」「回数」など)。 */
+function modeGroup(modal, legend) {
+  return modal.locator(".master-search__mode").filter({ has: modal.page().getByText(legend, { exact: true }) });
 }

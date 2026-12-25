@@ -2,7 +2,7 @@
 // 薬剤部の写真は、医師 四郎が入院中の「見本 太郎」(撮影用の架空の患者。見本病棟)に処方・注射を出し、
 // 薬剤 三郎が部門の画面で受ける 2 段で撮る。見本 太郎は撮影用データでオーダーを持たないので、片付けは
 // 見本 太郎のオーダーと、調剤・払出・投与の記録をまとめて消す。
-import { blur, fhirApi, labeled, openKarte, patientIdOf, pickRow, removeOrdersOf } from "./karte.mjs";
+import { blur, fhirApi, labeled, openKarte, patientIdOf, pickRow, pickUsage, removeOrdersOf } from "./karte.mjs";
 
 export const PHARMACY_PATIENT = "見本 太郎";
 const SEARCH_PLACEHOLDER = "部分一致で検索(かな・全半角の違いは無視)";
@@ -82,17 +82,13 @@ export async function registerPrescription(page, rps) {
     if (index > 0) await form.getByRole("button", { name: "+ RP追加" }).click();
     const card = form.locator("fieldset.rp-card").nth(index);
     for (const [i, medicine] of rp.medicines.entries()) {
-      await card.getByRole("button", { name: i === 0 ? "医薬品を選択" : "+ 医薬品追加" }).click();
+      // 「+ RP追加」は、足した RP の「医薬品を選択」を続けて開く。
+      if (index === 0 || i > 0) await card.getByRole("button", { name: i === 0 ? "医薬品を選択" : "+ 医薬品追加" }).click();
       await pickMedicine(page, medicine.query, medicine.row);
       await card.locator(".rp-card__dose-input").nth(i).fill(String(medicine.dose));
     }
     await card.getByRole("button", { name: "用法を選択" }).click();
-    const modal = page.locator(".modal");
-    await modal.getByPlaceholder(SEARCH_PLACEHOLDER).fill(rp.usage);
-    const usageRow = modal.getByRole("row").filter({ hasText: rp.usageRow }).first();
-    await usageRow.waitFor();
-    await pickRow(usageRow);
-    await modal.waitFor({ state: "detached" });
+    await pickUsage(page, rp.usage, rp.usageRow);
     await card.locator(".rp-card__dose-count-input").fill(String(rp.days));
   }
   await blur(page);
