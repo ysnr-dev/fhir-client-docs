@@ -1,7 +1,21 @@
 // 操作マニュアル「処方」(docs/manual/prescription.md)
 // 患者「見本 花子」(撮影用の架空の患者。薬剤アレルギーにロキソプロフェンを登録してある)で撮る。
+// 日数一括変更の「次回予約」に出す診察予約(4 週後)をカルテから取り、撮ったら消す。
 // 撮影の前後に、この患者の撮影日の処方をカルテから削除して、毎回同じ画面から始める。
-import { blur, dayGroup, deleteAllCards, findUsageRow, labeled, menuItem, openKarte, pickRow, pickUsage } from "../lib/karte.mjs";
+import {
+  addDays,
+  blur,
+  dayGroup,
+  deleteAllCards,
+  findUsageRow,
+  labeled,
+  menuItem,
+  openKarte,
+  patientIdOf,
+  pickRow,
+  pickUsage,
+} from "../lib/karte.mjs";
+import { bookVisit, removeAppointments } from "../lib/outpatient.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const PATIENT = "見本 花子";
@@ -9,6 +23,10 @@ const PRESCRIPTION_CARD = ".karte-card--prescription";
 
 export default async function ({ page, login, mark, clearMarks, shot }) {
   await login("doctor");
+  await openKarte(page, PATIENT);
+  const patientId = patientIdOf(page);
+  await removeAppointments(page, patientId);
+  await bookVisit(page, PATIENT, "09:30", addDays(SHOOTING_DATE, 28));
   await openKarte(page, PATIENT);
   // 撮影日の処方だけを消す(撮影用データの受診歴の処方は残す)。
   const todaysCards = dayGroup(page, SHOOTING_DATE).locator(PRESCRIPTION_CARD);
@@ -29,8 +47,8 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(common, "対象プロブレム"), { label: 1 });
   await mark(labeled(common, "入外区分"), { label: 2, place: "corner" });
   await mark(labeled(common, "処方区分"), { label: 3, place: "corner" });
-  await mark(labeled(common, "投与開始日"), { label: 4 });
-  await mark(common.getByRole("button", { name: "＋処方箋コメント" }), { label: 5 });
+  await mark(labeled(common, "投与開始日"), { label: 4, place: "corner" });
+  await mark(common.getByRole("button", { name: "処方共通の操作" }), { label: 5 });
   await shot("02-common", { target: common, padding: 40 });
   await clearMarks();
 
@@ -95,6 +113,29 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(days, { label: 1, place: "corner" });
   await shot("06-days", { target: rp });
   await clearMarks();
+
+  // 日数一括変更(次回の診察予約から日数を入れる)
+  await common.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await common.getByRole("button", { name: "処方共通の操作" }).click();
+  const commonMenu = common.locator(".row-menu__items");
+  await mark(menuItem(page, "処方箋コメント"), { label: 1 });
+  await mark(menuItem(page, "日数一括変更"), { label: 2 });
+  await shot("16-common-menu", { target: [common, commonMenu], padding: 40 });
+  await clearMarks();
+  await menuItem(page, "日数一括変更").click();
+  modal = page.locator(".modal--dose-days-bulk");
+  const nextVisit = modal.getByRole("group", { name: "次回予約" }).getByRole("button").first();
+  await nextVisit.waitFor();
+  await nextVisit.click();
+  await page.mouse.move(0, 0);
+  await blur(page);
+  await mark(labeled(modal, "投与日数"), { label: 1, place: "corner" });
+  await mark(nextVisit, { label: 2, place: "corner" });
+  await mark(modal.getByRole("button", { name: "適用" }), { label: 3, place: "corner" });
+  await shot("17-bulk-days", { target: modal, padding: 40 });
+  await clearMarks();
+  await modal.getByRole("button", { name: "取消" }).click();
+  await modal.waitFor({ state: "detached" });
 
   // 医薬品・RP の追加と補足の入力
   const addRp = form.locator(".prescription-form__actions");
@@ -182,6 +223,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
   await modal.getByRole("button", { name: "削除", exact: true }).click();
   await card.waitFor({ state: "detached" });
+  await removeAppointments(page, patientId);
 }
 
 /** 検索モーダルの上の切り替え(「候補」「剤形」「回数」など)。 */

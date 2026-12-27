@@ -288,10 +288,11 @@ sequenceDiagram
 | 読むもの | 検索・条件 |
 |---|---|
 | 続いているオーダー | 食事・リハビリ・透析・栄養指導・服薬指導・看護指示の `ServiceRequest`。種別ごとの `…NeedsStop` で、退院日より後まで続くものを選ぶ |
+| 注射 | 退院日以降の `ServiceRequest?category=order-type\|injection` と、その薬剤・進捗・実施記録。`injectionsAfterDischarge` で選ぶ |
 | 持参薬 | `MedicationStatement`(`active` / `on-hold`)と、閉じていない鑑別依頼の `Task` |
 | 退院時サマリー | `Composition?type=…\|18842-5&encounter=入院` |
 | 督促 | `Task?code=document-due&encounter=入院` |
-| 予約 | 打ち切るリハビリ・透析・栄養指導の、退院日の翌日以降の `Appointment` |
+| 予約 | 打ち切るリハビリ・透析・栄養指導の、退院日の翌日以降の `Appointment`。止める化学療法の投与日の `Appointment` |
 
 | transaction の中身 | 条件 |
 |---|---|
@@ -299,6 +300,7 @@ sequenceDiagram
 | 食事を退院時刻までの最後の食事で終える(`reason` = `discharge`) | 食事のチェックがあるとき |
 | リハビリ・透析・栄養指導・服薬指導・看護指示を退院日で終える | 種別ごとのチェックがあるとき |
 | リハビリ・透析・栄養指導の予約を `cancelled` にする | そのオーダーを終えるとき |
+| 注射の `ServiceRequest` を `revoked`、`MedicationRequest` と進捗 Task を `cancelled` にする | 注射・化学療法のチェックがあるとき(化学療法は予約も取り消す) |
 | 持参薬を `completed`、鑑別依頼を `cancelled` にする | 持参薬のチェックがあるとき |
 | POST `Task` `document-due`(`owner` = 主治医、期限 = 退院日 + N 日) | 確定済みのサマリーも未対応の督促も無いとき |
 

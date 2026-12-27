@@ -36,7 +36,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(row.locator(".medical-management-form__history").first(), { label: 2, place: "corner" });
   const additions = row.locator(".medical-management-form__additions");
   if (await additions.count()) await mark(additions, { label: 3 });
-  await mark(lifestyle.locator(".medical-management-form__history").last(), { label: 4, place: "corner" });
+  await mark(lifestyle.locator(".medical-management-form__history").filter({ hasText: "文書" }), { label: 4, place: "corner" });
   await shot("02-items", { target: [items.locator("legend"), lifestyle], padding: 40 });
   await clearMarks();
 
@@ -50,7 +50,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(date, "算定日"), { label: 1 });
   await mark(labeled(date, "対象プロブレム"), { label: 2, place: "corner" });
   await mark(labeled(common, "入外区分"), { label: 3 });
-  await mark(common.getByRole("button", { name: "＋備考" }), { label: 4 });
+  await mark(common.getByRole("button", { name: "依頼共通の操作" }), { label: 4 });
   await mark(submit, { label: 5 });
   await shot("03-date", { target: [date, submit], padding: 40 });
   await clearMarks();

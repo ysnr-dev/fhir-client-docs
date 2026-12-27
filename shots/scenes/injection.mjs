@@ -29,7 +29,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(common, "入外区分"), { label: 2, place: "corner" });
   await mark(labeled(common, "注射区分"), { label: 3, place: "corner" });
   await mark(labeled(common, "注射日"), { label: 4, place: "corner" });
-  await mark(common.getByRole("button", { name: "＋注射コメント" }), { label: 5 });
+  await mark(common.getByRole("button", { name: "注射共通の操作" }), { label: 5 });
   await shot("02-common", { target: common, padding: 40 });
   await clearMarks();
 
@@ -38,7 +38,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await blur(page);
   const note = common.locator(".injection-days__note");
   await note.waitFor();
-  await mark(labeled(common, "終了日"), { label: 1, place: "corner" });
+  await mark(labeled(common, "終了日").locator("input"), { label: 1, place: "right" });
   await mark(labeled(common, "実施パターン"), { label: 2 });
   await mark(note, { label: 3 });
   await shot("03-series", { target: common, padding: 40 });

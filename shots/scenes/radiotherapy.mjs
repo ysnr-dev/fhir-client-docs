@@ -81,7 +81,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const submit = form.getByRole("button", { name: "登録", exact: true });
   await submit.scrollIntoViewIfNeeded();
   await mark(labeled(common, "入外区分"), { label: 1 });
-  await mark(common.getByRole("button", { name: "＋コメント" }), { label: 2 });
+  await mark(common.getByRole("button", { name: "依頼共通の操作" }), { label: 2 });
   await mark(submit, { label: 3 });
   await shot("05-submit", { target: [common, submit], padding: 40 });
   await clearMarks();

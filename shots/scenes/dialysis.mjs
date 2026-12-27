@@ -107,7 +107,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await submit.scrollIntoViewIfNeeded();
   await mark(labeled(common, "対象プロブレム"), { label: 1 });
   await mark(labeled(common, "入外区分"), { label: 2, place: "corner" });
-  await mark(common.getByRole("button", { name: "＋透析部門への指示" }), { label: 3 });
+  await mark(common.getByRole("button", { name: "依頼共通の操作" }), { label: 3 });
   await mark(submit, { label: 4 });
   await shot("06-submit", { target: [common, submit], padding: 40 });
   await clearMarks();

@@ -38,8 +38,23 @@ export async function removeVisits(page, patientIds, day) {
   }
 }
 
-/** カルテの右ペインの「予約」から、撮影の医師の「内科 午前」の撮影日の枠(time: "09:00")を予約する。 */
-export async function bookVisit(page, patientName, time) {
+/** 患者の予約をすべて消し、押さえていた枠を空きに戻す。 */
+export async function removeAppointments(page, patientId) {
+  const api = await fhirApi(page);
+  for (const appointment of await api.search("Appointment", { patient: patientId, _count: "100" })) {
+    for (const { reference } of appointment.slot ?? []) {
+      const slot = await api.read(reference);
+      if (slot.status !== "free") await api.update({ ...slot, status: "free" });
+    }
+    await api.remove("Appointment", appointment.id);
+  }
+}
+
+/**
+ * カルテの右ペインの「予約」から、撮影の医師の「内科 午前」の枠(time: "09:00")を予約する。
+ * date(YYYY-MM-DD。今月か翌月)を渡さなければ撮影日の枠にする。
+ */
+export async function bookVisit(page, patientName, time, date) {
   await openKarte(page, patientName);
   const right = page.locator(".karte-right");
   await right.getByRole("button", { name: "予約", exact: true }).click();
@@ -50,7 +65,14 @@ export async function bookVisit(page, patientName, time) {
   const month = right.locator(".appointment-month");
   await month.waitFor();
   await page.waitForLoadState("networkidle");
-  const day = new Date(await page.evaluate(() => Date.now())).getDate();
+  const now = new Date(await page.evaluate(() => Date.now()));
+  const [target, day] = date ? [Number(date.slice(5, 7)), Number(date.slice(8))] : [now.getMonth() + 1, now.getDate()];
+  if (target !== now.getMonth() + 1) {
+    const header = right.locator(".appointment-month__header");
+    await header.getByRole("button", { name: /翌月/ }).click();
+    await header.filter({ hasText: `年${target}月` }).waitFor();
+    await page.waitForLoadState("networkidle");
+  }
   await month.locator("td button, td").filter({ hasText: new RegExp(`^\\s*${day}\\s*空き`) }).first().click();
   await right.locator(".appointment-times").getByRole("button", { name: new RegExp(`^${time}`) }).click();
   await blur(page);

@@ -11,6 +11,7 @@ import {
   registerInjection,
   removePharmacyRecords,
 } from "../lib/pharmacy.mjs";
+import { SHOOTING_WARD } from "../lib/nursing.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 export default async function ({ page, login, mark, clearMarks, shot }) {
@@ -42,8 +43,27 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(row.locator(".lab-worklist__status"), { label: 3, place: "corner" });
   await mark(row.getByRole("link", { name: "注射箋発行" }), { label: 4, place: "corner" });
   await mark(row.getByRole("button", { name: "表示" }), { label: 5, place: "corner" });
+  const bulk = page.getByRole("button", { name: "注射箋一括発行" });
+  await mark(bulk, { label: 6, place: "corner" });
   await shot("01-list", { target: [page.locator(".page__header"), count], padding: 24 });
   await clearMarks();
+
+  // 注射箋一括発行(撮るだけで発行しない)
+  await bulk.click();
+  let modal = page.locator(".modal");
+  const ward = modal.locator("tbody tr").filter({ hasText: SHOOTING_WARD });
+  await ward.locator("td").nth(1).filter({ hasText: /[1-9]/ }).waitFor();
+  await ward.getByRole("checkbox").check();
+  await blur(page);
+  await mark(modal.getByText(/^注射日/), { label: 1 });
+  await mark(modal.locator(".ward-batch-issue__filter"), { label: 2, place: "right" });
+  await mark(ward, { label: 3 });
+  await mark(modal.getByRole("button", { name: "発行", exact: true }), { label: 4, place: "corner" });
+  await mark(modal.getByRole("button", { name: "再発行" }), { label: 5, place: "corner" });
+  await shot("06-bulk", { target: modal, padding: 40 });
+  await clearMarks();
+  await modal.getByRole("button", { name: "キャンセル" }).click();
+  await modal.waitFor({ state: "detached" });
 
   // 注射箋を発行する(注射箋と注射ラベルが別のタブで開く)
   const [print] = await Promise.all([
@@ -82,15 +102,18 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
 
   // 払出登録
   await row.getByRole("button", { name: "払出登録" }).click();
-  const modal = page.locator(".modal");
+  modal = page.locator(".modal");
   await modal.locator("fieldset").filter({ hasText: "RP1" }).waitFor();
   await page.waitForLoadState("networkidle");
   const rp = modal.locator("fieldset").filter({ hasText: "RP1" });
+  const comment = rp.locator(".rp-card__comment-field input");
+  await comment.fill("遮光カバーを使用");
   await blur(page);
   await mark(modal.locator(".prescription-detail__common"), { label: 1 });
   await mark(rp.getByRole("button", { name: "変更", exact: true }).first(), { label: 2 });
   await mark(rp.locator("tbody input").first(), { label: 3, place: "corner" });
-  await mark(modal.getByRole("button", { name: "払出登録" }), { label: 4 });
+  await mark(comment, { label: 4 });
+  await mark(modal.getByRole("button", { name: "払出登録" }), { label: 5 });
   await shot("04-dispense", { target: modal, padding: 40 });
   await clearMarks();
   await modal.getByRole("button", { name: "払出登録" }).click();

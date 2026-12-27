@@ -1,5 +1,6 @@
 // 操作マニュアル「診療記録」(docs/manual/clinical-note.md)
 // 外来の「見本 花子」(高血圧症で通院中)の再診を SOAP で書き、客観的情報(O)にシェーマを描き込んで登録する。
+// 書いている途中で右側を閉じて一時保存し、開き直して続きから書くところも撮る。
 // 撮影の前後に、撮影日の診療記録をカルテから削除して、毎回同じ画面から始める。
 import { blur, dayGroup, deleteAllCards, labeled, menuItem, openKarte } from "../lib/karte.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
@@ -14,9 +15,23 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   const todaysCards = dayGroup(page, SHOOTING_DATE).locator(NOTE_CARD);
   await deleteAllCards(page, todaysCards);
 
+  // 入力途中の控えの保存日時はサーバーの時刻で付くので、読むときに撮影日の時計の時刻にする。
+  await page.route("**/master/form_draft?*", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = await response.json();
+    if (body.draft) body.draft.updated_at = new Date(await page.evaluate(() => Date.now())).toISOString();
+    return route.fulfill({ response, json: body });
+  });
+
   const right = page.locator(".karte-right");
-  await right.getByRole("button", { name: "診療記録", exact: true }).click();
+  const noteButton = right.getByRole("button", { name: "診療記録", exact: true });
+  await noteButton.click();
   const form = right.locator("form").first();
+  // 途中で止まった撮影の控えが残っていれば、破棄して始める。
+  const draftChoice = right.locator(".form-draft-choice");
+  await form.or(draftChoice).first().waitFor();
+  if (await draftChoice.isVisible()) await draftChoice.getByRole("button", { name: "破棄" }).click();
 
   // 記録情報
   const info = form.locator("fieldset").filter({ has: page.locator("legend", { hasText: "記録情報" }) });
@@ -30,6 +45,17 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(info, "ステータス"), { label: 5, place: "corner" });
   await shot("01-info", { target: info, padding: 32 });
   await clearMarks();
+
+  // タイトルに決めてあるセクション
+  await labeled(info, "タイトル").locator("select").selectOption({ label: "初診時記録" });
+  await sectionOf(form, 5).waitFor();
+  await blur(page);
+  await mark(labeled(info, "タイトル"), { label: 1, place: "corner" });
+  await mark(sectionOf(form, 0).getByRole("combobox", { name: "セクション種別" }), { label: 2, place: "corner" });
+  await shot("08-title-sections", { target: [info, sectionOf(form, 1)], padding: 32 });
+  await clearMarks();
+  await labeled(info, "タイトル").locator("select").selectOption({ label: "医師記録" });
+  await sectionOf(form, 4).waitFor({ state: "detached" });
 
   // 本文を書く
   const editors = form.locator(".ProseMirror");
@@ -100,6 +126,32 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
   await modal.getByRole("button", { name: "記録に挿入" }).click();
   await modal.waitFor({ state: "detached" });
+
+  // 書いている途中で右側を閉じる
+  await right.getByRole("button", { name: "閉じる", exact: true }).first().click();
+  modal = page.locator(".modal--unsaved-guard");
+  await modal.waitFor();
+  await blur(page);
+  await mark(modal.getByRole("button", { name: "一時保存" }), { label: 1 });
+  await mark(modal.getByRole("button", { name: "破棄" }), { label: 2, place: "corner" });
+  await mark(modal.getByRole("button", { name: "戻る" }), { label: 3, place: "corner" });
+  await shot("09-leave", { target: modal, padding: 40 });
+  await clearMarks();
+  await modal.getByRole("button", { name: "一時保存" }).click();
+  await modal.waitFor({ state: "detached" });
+  await form.waitFor({ state: "detached" });
+
+  // 開き直して続きから書く
+  await noteButton.click();
+  await draftChoice.waitFor();
+  await page.waitForLoadState("networkidle");
+  await blur(page);
+  await mark(draftChoice.getByRole("button", { name: "復元" }), { label: 1 });
+  await mark(draftChoice.getByRole("button", { name: "破棄" }), { label: 2, place: "corner" });
+  await shot("10-restore", { target: draftChoice, padding: 32 });
+  await clearMarks();
+  await draftChoice.getByRole("button", { name: "復元" }).click();
+  await editors.first().waitFor();
 
   // 登録する
   const submit = form.getByRole("button", { name: "登録", exact: true });

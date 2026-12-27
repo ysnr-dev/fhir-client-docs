@@ -39,6 +39,7 @@
 | `MedicationRequest` | `status` | 中止で `cancelled`、中止取消で `active` |
 | 監査 Task | `groupIdentifier` | 束ねの uuid |
 | 監査 Task | `focus` | 束ねの最初の日 |
+| ハブ `Procedure` | `performer` | 実施者(`function` = `performer`)と、ダブルチェックの確認者(`verifier`) |
 | ハブ `Procedure` | 拡張 `injection-verification` | 3点認証の照合の結果 |
 | `MedicationAdministration` | `request` | 薬剤の行。オーダーに無い薬剤を足したときは持たない |
 
@@ -68,6 +69,7 @@ Task は登録時には作りません。**Task が無いオーダーは依頼�
 | 削除 | `InjectionDeleteModal` | `deleteInjectionSeriesRequest` | `postOrderDeleteBundle`(`api/queries/orderDelete.ts`) |
 | 中止・中止取消・受付取消・払出取消 | `InjectionCancelModal`、`pages/InjectionWorklistPage.tsx` | `rxOrderCancelEntries` | `useUpdateInjectionTaskStatus` |
 | 注射箋発行 | `pages/InjectionWorklistPage.tsx`・`InjectionPrintPage.tsx` | backend の `InjectionReport` | `useUpdateInjectionTaskStatus` |
+| 注射箋の一括発行 | `components/InjectionBatchIssueModal.tsx` | `buildInjectionTaskUpdate` | `useIssueInjections`(`api/queries/injection.ts`) |
 | 払出登録 | `components/InjectionDispenseModal.tsx` | `fhir/injectionDispenseHelpers.ts` | `useRegisterInjectionDispense` |
 | 実施 | `components/InjectionPerformModal.tsx`・`InjectionVerifyStep.tsx` | `fhir/injectionPerformHelpers.ts` | `useRegisterInjectionPerform`・`useCancelInjectionPerforms` |
 
@@ -239,7 +241,7 @@ transaction は、選んだ日ぶんを次のように書きます。
 
 - オーダーの `status` を揃えるのは `rxOrderCancelEntries` です。
 - 注射一覧の行のメニューは範囲を選ばず、同じ hook(`useUpdateInjectionTaskStatus`)でその日だけを書きます。受付取消・払出取消も同じ hook です。
-- 払出取消は進捗を受付済へ戻すだけで、`MedicationDispense` は残ります。
+- 払出取消は進捗を受付済へ戻し、Task の払出コメントを消します。`MedicationDispense` は残ります。
 - 中止取消の戻り先は依頼済(`requested`)です。化学療法の投与日の注射だけは中止の前の進捗に戻します([化学療法のシーケンス図](chemotherapy.md)「[投与日の中止・中止取消](chemotherapy.md#投与日の中止中止取消)」)。
 
 ## 処方監査・疑義照会
@@ -319,7 +321,7 @@ sequenceDiagram
 | transaction で書くもの | 条件 |
 |---|---|
 | POST `MedicationDispense` × 薬剤数 | いつも |
-| 進捗 Task を `in-progress`(払出済) | いつも |
+| 進捗 Task を `in-progress`(払出済)。払出コメントは Task の `output` | いつも |
 | 回答の通知を `completed` | 未確認の回答の通知がある |
 
 ## 実施
@@ -346,7 +348,11 @@ sequenceDiagram
     BE->>FHIR: 検索
     FHIR-->>UI: 測定値
   end
-  Ns->>UI: 結果・時刻・実施量を入力して登録
+  Ns->>UI: 予定・結果・時刻・実施量を入力して登録
+  UI->>BE: GET /fhir(オーダー・進捗・実施記録)
+  BE->>FHIR: 検索
+  FHIR-->>UI: 最新の内容
+  UI->>UI: 開いた時点から変わっていないか確認
   UI->>BE: POST /fhir(transaction)
   BE->>FHIR: POST /
   FHIR-->>UI: 結果
@@ -358,13 +364,13 @@ sequenceDiagram
 
 | 結果 | transaction で書くもの |
 |---|---|
-| 実施・途中で中止 | POST `Procedure`(`completed` / `stopped`。照合の結果は拡張) |
+| 実施・途中で中止 | POST `Procedure`(`completed` / `stopped`。RP ごとの予定の時刻と照合の結果は拡張) |
 | 実施・途中で中止 | POST `MedicationAdministration` × 施用した薬剤 |
 | 実施・途中で中止 | POST `Observation`(手入力の血糖値があるとき) |
-| 実施・途中で中止 | 進捗 Task `injection` を `completed`(予定回数に達したとき) |
+| 実施・途中で中止 | 進捗 Task `injection` を `completed`(すべての予定が埋まったとき) |
 | 実施せず | POST `Procedure`(`not-done`、理由) |
 
-実施取消です。
+実施記録の訂正と取消です。
 
 ```mermaid
 sequenceDiagram
@@ -374,13 +380,22 @@ sequenceDiagram
   participant BE as backend
   participant FHIR as 上流 FHIR
 
-  Ns->>UI: カードの「実施取消」
+  Ns->>UI: カードの「実施記録」で「訂正」か「取消」
+  UI->>BE: GET /fhir(進捗 Task と実施記録の読み直し)
+  BE->>FHIR: 検索
+  FHIR-->>UI: 今の版
   UI->>BE: POST /fhir(transaction)
   BE->>FHIR: POST /
   FHIR-->>UI: 結果
 ```
 
-transaction は、そのオーダーの実施記録すべてについて `MedicationAdministration`、`Procedure` の順に DELETE します。実施済だった進捗 Task `injection` は `requested` に戻します(払出済だったかは分からないので、いちばん手前に戻します)。
+| 操作 | transaction で書くもの |
+|---|---|
+| 訂正 | PUT `Procedure` と `MedicationAdministration`。足した薬剤は POST、施用を外した薬剤は DELETE |
+| 取消 | 選んだ記録の `MedicationAdministration`、`Procedure` の順に DELETE |
+| どちらも | 進捗 Task `injection`。予定がすべて埋まれば `completed`、実施済だったものに空きができれば `requested`(払出済だったかは分からないので、いちばん手前に戻す)。変わらなければ書かない |
+
+開いたあとに実施記録が変わっていれば、書かずに開き直しを求めます。
 
 ## 医事会計と SS-MIX2
 
@@ -394,6 +409,7 @@ transaction は、そのオーダーの実施記録すべてについて `Medica
 | 中止取消 | 対象に戻る | RDE^O11 の `NW`(INS) |
 | 実施 | 薬剤の行を 1 施用 1 剤で送る | RAS^O17(OMP-12)。実施ごとに採番 |
 | 途中で中止・実施せず | 請求せず理由を報告 | RAS^O17 |
-| 実施取消 | 対象から外れる | RAS^O17 の DEL |
+| 実施記録の訂正 | 訂正後の内容で送る | RAS^O17 |
+| 実施記録の取消 | 対象から外れる | RAS^O17 の DEL |
 
 実施の剤の区分は、手技・用法種別・経路から決まります。手技料は日レセが算定します。

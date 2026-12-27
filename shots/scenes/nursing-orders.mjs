@@ -1,8 +1,17 @@
 // 操作マニュアル「指示簿」(docs/manual/nursing-orders.md)
 // 医師 四郎が入院中の「見本 秋子」(撮影用の架空の患者。誤嚥性肺炎)に看護指示を 2 行出し、看護 次郎が病棟の指示簿で
-// 指示受けする。撮影の前後に、撮影日に出した看護指示を直接消す(看護指示は画面から削除できない)。
-import { blur, labeled, logout, openKarte, patientIdOf, pickRow } from "../lib/karte.mjs";
-import { NURSING_PATIENT, openNursingMenu, removeShootingDayNursing, wardField } from "../lib/nursing.mjs";
+// 指示受けする。同じ患者に 3 日間の点滴も出し、指示簿の「注射」で指示受けする。
+// 撮影の前後に、撮影日に出した看護指示と注射を直接消す(看護指示は画面から削除できない)。
+import { addDays, blur, labeled, logout, openKarte, patientIdOf, pickRow } from "../lib/karte.mjs";
+import {
+  NURSING_PATIENT,
+  openNursingMenu,
+  removeShootingDayInjections,
+  removeShootingDayNursing,
+  wardField,
+} from "../lib/nursing.mjs";
+import { registerInjection } from "../lib/pharmacy.mjs";
+import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const ACT = "清拭";
 const OBSERVATION = "呼吸数";
@@ -12,6 +21,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await openKarte(page, NURSING_PATIENT);
   const patientId = patientIdOf(page);
   await removeShootingDayNursing(page, patientId);
+  await removeShootingDayInjections(page, patientId);
   await page.reload();
   const pane = page.locator(".karte-right");
   await pane.waitFor();
@@ -86,6 +96,13 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
   await submit.click();
   await form.waitFor({ state: "detached" });
+
+  // 3 日間の点滴を出す
+  await registerInjection(page, {
+    medicines: [{ query: "ソルデム3A輸液 500mL", row: "ソルデム３Ａ輸液　５００ｍＬ", dose: 1 }],
+    time: "14:00",
+    endDate: addDays(SHOOTING_DATE, 2),
+  });
   await logout(page);
 
   // 看護師が病棟の指示簿を開く
@@ -101,12 +118,30 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
 
   // 指示受けする
   await patientRow.first().getByRole("checkbox").check();
-  const acceptButton = page.getByRole("button", { name: /件指示受け$/ });
+  // 看護指示と注射のそれぞれに「N 件指示受け」が出る。看護指示は先に並ぶ。
+  const acceptButton = page.getByRole("button", { name: /件指示受け$/ }).first();
   await mark(patientRow.first().getByRole("checkbox"), { label: 1 });
   await mark(acceptButton, { label: 2, place: "corner" });
   await shot("06-accept", { target: [acceptButton, table] });
   await clearMarks();
   await acceptButton.click();
+  // 受けた指示が一覧から消えるまで待つ(消えるときに、注射に付けたチェックも外れる)。
+  await table.getByText("清拭 全身").waitFor({ state: "detached" });
+  await page.waitForLoadState("networkidle");
+
+  // 注射を指示受けする
+  const injections = page.locator(".nursing-worklist__pathway").filter({ has: page.getByRole("heading", { name: "注射" }) });
+  const injectionRow = injections.getByRole("row").filter({ hasText: "ソルデム" });
+  await injectionRow.getByRole("checkbox").check();
+  await blur(page);
+  await mark(injectionRow.getByRole("checkbox"), { label: 1 });
+  await mark(injectionRow.locator("td").nth(3), { label: 2, place: "corner" });
+  await mark(injectionRow.locator(".injection-receipt__state"), { label: 3, place: "corner" });
+  await mark(injections.getByRole("button", { name: /件指示受け$/ }), { label: 4, place: "corner" });
+  await shot("12-injection", { target: injections, padding: 24 });
+  await clearMarks();
+  await injections.getByRole("button", { name: /件指示受け$/ }).click();
+  await injectionRow.waitFor({ state: "detached" });
   await page.waitForLoadState("networkidle");
 
   // 全指示で確かめる
@@ -172,4 +207,5 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await clearMarks();
 
   await removeShootingDayNursing(page, patientId);
+  await removeShootingDayInjections(page, patientId);
 }

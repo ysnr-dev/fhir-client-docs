@@ -57,7 +57,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(target, "起算日"), { label: 2, place: "corner" });
   await mark(labeled(target, "対象プロブレム"), { label: 3, place: "corner" });
   await mark(labeled(common, "入外区分"), { label: 4 });
-  await mark(common.getByRole("button", { name: "＋リハ部門への指示" }), { label: 5 });
+  await mark(common.getByRole("button", { name: "依頼共通の操作" }), { label: 5 });
   await mark(submit, { label: 6 });
   await shot("03-target", { target: [target, submit], padding: 40 });
   await clearMarks();

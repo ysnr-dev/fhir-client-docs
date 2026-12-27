@@ -35,7 +35,7 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await mark(labeled(common, "至急区分"), { label: 4, place: "corner" });
   await mark(labeled(common, "採取(予定)日時"), { label: 5 });
   await mark(labeled(common, "報告希望日"), { label: 6, place: "corner" });
-  await mark(common.getByRole("button", { name: "＋依頼コメント" }), { label: 7 });
+  await mark(common.getByRole("button", { name: "検査共通の操作" }), { label: 7 });
   await shot("02-common", { target: common, padding: 40 });
   await clearMarks();
 

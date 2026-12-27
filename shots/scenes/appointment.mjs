@@ -1,7 +1,8 @@
 // 操作マニュアル「予約」(docs/manual/appointment.md)
 // 外来の「見本 花子」に、撮影の医師の枠(撮影用データの「内科 午前」)で 4 週後の再診を予約する。
 // 撮影の前後に、この患者の予約を消して枠を空きに戻す(取り消した予約も予約タブに残るので、画面ではなく直接消す)。
-import { addDays, blur, fhirApi, labeled, menuItem, openKarte, patientIdOf } from "../lib/karte.mjs";
+import { addDays, blur, labeled, menuItem, openKarte, patientIdOf } from "../lib/karte.mjs";
+import { removeAppointments } from "../lib/outpatient.mjs";
 import { SHOOTING_DATE } from "../lib/session.mjs";
 
 const PATIENT = "見本 花子";
@@ -70,16 +71,4 @@ export default async function ({ page, login, mark, clearMarks, shot }) {
   await page.keyboard.press("Escape");
 
   await removeAppointments(page, patientId);
-}
-
-/** 患者の予約をすべて消し、押さえていた枠を空きに戻す。 */
-async function removeAppointments(page, patientId) {
-  const api = await fhirApi(page);
-  for (const appointment of await api.search("Appointment", { patient: patientId, _count: "100" })) {
-    for (const ref of appointment.slot ?? []) {
-      const slot = await api.read(ref.reference);
-      if (slot.status !== "free") await api.update({ ...slot, status: "free" });
-    }
-    await api.remove("Appointment", appointment.id);
-  }
 }
